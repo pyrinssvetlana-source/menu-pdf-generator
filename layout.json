@@ -1,0 +1,37 @@
+{
+  "default_template": "card",
+  "templates": {
+    "card": {
+      "file": "templates/card.pdf",
+      "page": 0,
+      "fonts": {
+        "regular": "fonts/Inter-Regular.ttf",
+        "bold": "fonts/Inter-Bold.ttf"
+      },
+      "fields": {
+        "name":  {"rect": [40, 90, 330, 150], "size": 28, "min_size": 16,
+                  "font": "bold", "color": "#111111", "lineheight": 1.1},
+        "desc":  {"rect": [40, 155, 330, 235], "size": 12, "min_size": 9,
+                  "color": "#555555", "lineheight": 1.35, "max_lines": 4},
+        "price": {"rect": [40, 250, 200, 285], "size": 22, "font": "bold",
+                  "color": "#111111", "valign": "middle"},
+        "badge": {"rect": [250, 40, 335, 70], "size": 11, "font": "bold",
+                  "color": "#ffffff", "fill": "#e0362c", "radius": 4,
+                  "align": "center", "valign": "middle", "uppercase": true},
+        "photo": {"type": "image", "rect": [40, 300, 335, 520], "mode": "cover"}
+      }
+    }
+  },
+  "sheet": {
+    "width_px": 16001,
+    "height_px": 9000,
+    "dpi": 300,
+    "columns": 9,
+    "rows": 3,
+    "gap_x": 8,
+    "gap_y": 8,
+    "background": "#ffffff",
+    "fit": "contain",
+    "format": "png,pdf"
+  }
+}
