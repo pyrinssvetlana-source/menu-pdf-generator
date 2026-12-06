@@ -2,7 +2,7 @@
 
 Программа собирает PDF-карточки (как «Чизмаки тунец — 220 р. — НОВИНКА») из шаблона и таблицы данных: название, описание, цена, плашка «НОВИНКА», фото. Одна команда собирает сразу и карточки, и общий макет **16001 × 9000 пикселей** (флаг `--sheet`).
 
-Схема: `шаблон.pdf` + `данные.csv` + `layout.json` → `out/001_….pdf`, `002_….pdf`, `out/sheet.png`, `out/sheet.pdf`.
+Схема: `шаблон.pdf` + `данные.csv` + `layout.json` -> `out/001_....pdf`, `002_....pdf`, `out/sheet.png`, `out/sheet.pdf`.
 
 ## Установка зависимостей
 
@@ -18,13 +18,13 @@ pip install "pymupdf>=1.24" pillow
 
 ```
 C:\Users\CRD3\Desktop\111222\
-├─ menu_pdf.py            программа
-├─ layout.json            что и куда подставлять
-├─ items.csv              данные (позиции меню)
-├─ run.bat                запуск двойным щелчком
-├─ templates\card.pdf     шаблон карточки  ← положить свой
-��─ fonts\                 шрифты .ttf с кириллицей (необязательно)
-└─ photos\                фото блюд (необязательно)
+  menu_pdf.py          программа
+  layout.json          что и куда подставлять
+  items.csv            данные (позиции меню)
+  run.bat              запуск двойным щелчком
+  templates\card.pdf   шаблон карточки — положить свой
+  fonts\               шрифты .ttf с кириллицей (необязательно)
+  photos\              фото блюд (необязательно)
 ```
 
 ## Куда положить шаблон
@@ -54,7 +54,7 @@ C:\Users\CRD3\Desktop\111222\
 python menu_pdf.py --grid templates/card.pdf --out out
 ```
 
-В консоли напечатается размер страницы в пунктах (например, A5 ≈ 420 × 595 pt), а в `out/card_grid.png` появится тот же макет с сеткой каждые 50 pt и подписями координат. Координаты читаются **сверху-слева, ось Y вниз**. Рамка поля в `layout.json` задаётся как `[x0, y0, x1, y1]`.
+В консоли напечатается размер страницы в пунктах (например, A5 примерно 420 x 595 pt), а в `out/card_grid.png` появится тот же макет с сеткой каждые 50 pt и подписями координат. Координаты читаются **сверху-слева, ось Y вниз**. Рамка поля в `layout.json` задаётся как `[x0, y0, x1, y1]`.
 
 Второй способ — без координат: замените в макете надписи на метки `{{name}}`, `{{desc}}`, `{{price}}`, `{{badge}}`, сохраните PDF и укажите в `layout.json` вместо `rect` поле `token`. Программа найдёт метку, сотрёт её (фон не пострадает) и впишет данные в ту же рамку; рамку можно расширить полем `grow`.
 
@@ -75,13 +75,13 @@ python menu_pdf.py --layout layout.json --data items.csv --out out --png --sheet
 | `--combined all.pdf` | один общий PDF со всеми карточками страницами |
 | `--name-field` | колонка для имени файла (по умолчанию `name`) |
 | `--grid` | сетка координат на шаблоне, выход из программы |
-| `--sheet` | собрать все карточки на общий макет 16001 × 9000 |
+| `--sheet` | собрать все карточки на общий макет 16001 x 9000 |
 | `--sheet-dpi` | плотность общего макета (300) |
 | `--sheet-columns`, `--sheet-rows` | сетка на листе, 0 — подобрать самим |
 | `--sheet-gap` | отступ между карточками в пикселях |
 | `--sheet-format` | `png,pdf` или `jpg,pdf` |
 
-Что получается в `out/`: `001_Чизмаки_тунец.pdf` (и `.png` с `--png`), `sheet.png` 16001 × 9000 px, `sheet.pdf` 1355 × 762 мм. Если карточек больше, чем ячеек, листов будет несколько: `sheet_01`, `sheet_02`.
+Что получается в `out/`: `001_Чизмаки_тунец.pdf` (и `.png` с `--png`), `sheet.png` 16001 x 9000 px, `sheet.pdf` 1355 x 762 мм. Если карточек больше, чем ячеек, листов будет несколько: `sheet_01`, `sheet_02`.
 
 ## Данные (items.csv)
 
@@ -102,19 +102,35 @@ name;desc;price;badge;photo
     "card": {
       "file": "templates/card.pdf",
       "page": 0,
-      "fonts": {"regular": "fonts/Inter-Regular.ttf", "bold": "fonts/Inter-Bold.ttf"},
+      "fonts": {
+        "regular": "fonts/Inter-Regular.ttf",
+        "bold": "fonts/Inter-Bold.ttf"
+      },
       "fields": {
         "name":  {"rect": [40, 90, 330, 150], "size": 28, "min_size": 16, "font": "bold"},
-        "desc":  {"rect": [40, 155, 330, 235], "size": 12, "min_size": 9, "color": "#555555", "max_lines": 4},
-        "price": {"rect": [40, 250, 200, 285], "size": 22, "font": "bold", "valign": "middle"},
-        "badge": {"rect": [250, 40, 335, 70], "size": 11, "font": "bold", "color": "#ffffff",
-                  "fill": "#e0362c", "radius": 4, "align": "center", "valign": "middle", "uppercase": true},
+        "desc":  {"rect": [40, 155, 330, 235], "size": 12, "min_size": 9,
+                  "color": "#555555", "max_lines": 4},
+        "price": {"rect": [40, 250, 200, 285], "size": 22, "font": "bold",
+                  "valign": "middle"},
+        "badge": {"rect": [250, 40, 335, 70], "size": 11, "font": "bold",
+                  "color": "#ffffff", "fill": "#e0362c", "radius": 4,
+                  "align": "center", "valign": "middle", "uppercase": true},
         "photo": {"type": "image", "rect": [40, 300, 335, 520], "mode": "cover"}
       }
     }
   },
-  "sheet": {"width_px": 16001, "height_px": 9000, "dpi": 300, "columns": 9, "rows": 3,
-            "gap_x": 8, "gap_y": 8, "background": "#ffffff", "fit": "contain", "format": "png,pdf"}
+  "sheet": {
+    "width_px": 16001,
+    "height_px": 9000,
+    "dpi": 300,
+    "columns": 9,
+    "rows": 3,
+    "gap_x": 8,
+    "gap_y": 8,
+    "background": "#ffffff",
+    "fit": "contain",
+    "format": "png,pdf"
+  }
 }
 ```
 
@@ -123,7 +139,7 @@ name;desc;price;badge;photo
 | Ключ | Что делает |
 |---|---|
 | `default_template` | какой макет брать, если в строке данных нет колонки `template` |
-| `templates` | набор макетов: `roll`, `set`, `drink`… |
+| `templates` | набор макетов: `roll`, `set`, `drink`... |
 | `sheet` | настройки общего макета (см. ниже), необязательный |
 
 Макет (`templates.card`):
@@ -140,7 +156,7 @@ name;desc;price;badge;photo
 | Ключ | Что делает |
 |---|---|
 | `rect` | рамка `[x0, y0, x1, y1]` в пунктах PDF |
-| `token` | вместо rect: взять рамку из метки `{{…}}` в шаблоне |
+| `token` | вместо rect: взять рамку из метки `{{...}}` в шаблоне |
 | `grow` | расширить рамку, pt (число или `[л, в, п, н]`) |
 | `size` / `min_size` | кегль и минимальный кегль при автоподгонке |
 | `lineheight` | межстрочный интервал (1.1–1.4) |
@@ -158,8 +174,8 @@ name;desc;price;badge;photo
 
 | Ключ | Что делает |
 |---|---|
-| `width_px`, `height_px` | размер холста в пикселях (`16001 × 9000`) |
-| `dpi` | плотность: 300 → страница PDF 1355 × 762 мм |
+| `width_px`, `height_px` | размер холста в пикселях (`16001 x 9000`) |
+| `dpi` | плотность: 300 -> страница PDF 1355 x 762 мм |
 | `columns`, `rows` | сетка карточек; `0` — подобрать автоматически |
 | `margin` | поле по краям холста, px |
 | `gap_x`, `gap_y` | отступы между карточками, px |
@@ -175,5 +191,5 @@ name;desc;price;badge;photo
 * **«токен не найден в шаблоне»** — текст в макете переведён в кривые; используйте `rect` по сетке координат.
 * **Текст обрезан** — уменьшите `size` / увеличьте `min_size` и рамку, либо задайте `max_lines`.
 * **Фото сплющено** — поставьте `"mode": "cover"`.
-* **Не хватает памяти при `--sheet`** — холст 144 Мп требует ~0,5 ГБ RAM, PNG ещё 1–2 ГБ: запустите с `--sheet-format jpg,pdf` или `--sheet-dpi 200`.
+* **Не хватает памяти при `--sheet`** — холст 144 Мп требует около 0,5 ГБ RAM, PNG ещё 1–2 ГБ: запустите с `--sheet-format jpg,pdf` или `--sheet-dpi 200`.
 * **Ошибка в одной строке** — остальные карточки всё равно собираются, в конце печатается итог.
