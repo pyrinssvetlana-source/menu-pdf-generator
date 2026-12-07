@@ -131,6 +131,7 @@ class App(tk.Tk):
 
         right = ttk.LabelFrame(body, text="Данные карточки")
         right.pack(side="left", fill="both", padx=(8, 0))
+        right.columnconfigure(0, weight=1)
 
         ttk.Label(right, text="Название").grid(row=0, column=0, sticky="w", padx=8, pady=(10, 0))
         ttk.Entry(right, textvariable=self.var_name, width=44).grid(
@@ -405,9 +406,9 @@ class App(tk.Tk):
             produced, layout, out_dir = self._build_cards()
             if sheet:
                 self._build_sheet(produced, layout, out_dir)
-            self._append("Готово: %d карточ(ек), папка %s\n" % (len(produced), out_dir))
+            self._emit("Готово: %d карточ(ек), папка %s\n" % (len(produced), out_dir))
         except Exception as exc:
-            self._append("ОШИБКА: %s\n" % exc)
+            self._emit("ОШИБКА: %s\n" % exc)
         finally:
             sys.stdout = old_stdout
             self.busy = False
@@ -446,13 +447,13 @@ class App(tk.Tk):
             key = str(row.get("template") or "").strip() or default_key
             spec = templates.get(key)
             if spec is None:
-                self._append("  ! макет %r не найден, беру %r\n" % (key, default_key))
+                self._emit("  ! макет %r не найден, беру %r\n" % (key, default_key))
                 spec = templates[default_key]
             label = menu_pdf.safe_name(row.get("name", ""), "%03d" % i)
             out_pdf = os.path.join(out_dir, "%03d_%s.pdf" % (i, label))
             menu_pdf.build_one(spec, row, out_pdf, base, True, 150)
             produced.append(out_pdf)
-            self._append("  [%d/%d] %s\n" % (i, len(self.items), os.path.basename(out_pdf)))
+            self._emit("  [%d/%d] %s\n" % (i, len(self.items), os.path.basename(out_pdf)))
 
         self.last_out = out_dir
         return produced, layout, out_dir
@@ -473,7 +474,7 @@ class App(tk.Tk):
             cfg["gap_y"] = gap
         made = menu_pdf.build_sheets(produced, cfg, out_dir)
         if made:
-            self._append("  макет: %s\n" % ", ".join(os.path.basename(p) for p in made))
+            self._emit("  макет: %s\n" % ", ".join(os.path.basename(p) for p in made))
 
     def _open_out(self):
         path = self.last_out or self.var_out.get().strip()
@@ -493,10 +494,15 @@ class App(tk.Tk):
     # ---------------------------- журнал ----------------------------
 
     def _append(self, text):
+        """Дописать в журнал. Вызывать только из главного потока."""
         self.log.configure(state="normal")
         self.log.insert("end", text)
         self.log.see("end")
         self.log.configure(state="disabled")
+
+    def _emit(self, text):
+        """Строка в журнал из фонового потока — только через очередь."""
+        self.log_queue.put(text)
 
     def _drain_log(self):
         while True:
