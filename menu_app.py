@@ -86,104 +86,214 @@ class App(tk.Tk):
     # ---------------------------- интерфейс ----------------------------
 
     def _build_ui(self):
-        p = {"padx": 6, "pady": 3}
+        # Тёмная тема как в макете Preview
+        BG = "#0f172a"
+        SURFACE = "#1e293b"
+        SURFACE2 = "#334155"
+        TEXT = "#f1f5f9"
+        MUTED = "#94a3b8"
+        BORDER = "#475569"
+        PRIMARY = "#8b5cf6"
+        ACCENT = "#06b6d4"
+        SUCCESS = "#10b981"
+
+        self.configure(bg=BG)
         style = ttk.Style(self)
         try:
             style.theme_use("clam")
         except tk.TclError:
             pass
-        style.configure("Treeview", rowheight=24)
+        style.configure(".", background=SURFACE, foreground=TEXT, fieldbackground=SURFACE2,
+                       bordercolor=BORDER, lightcolor=BORDER, darkcolor=BORDER)
+        style.configure("TLabel", background=SURFACE, foreground=TEXT)
+        style.configure("TEntry", fieldbackground=SURFACE2, foreground=TEXT, insertcolor=TEXT)
+        style.configure("TCombobox", fieldbackground=SURFACE2, foreground=TEXT)
+        style.configure("TButton", background=PRIMARY, foreground="white", borderwidth=0, focusthickness=0)
+        style.map("TButton", background=[("active", "#7c3aed"), ("disabled", SURFACE2)])
+        style.configure("TFrame", background=SURFACE)
+        style.configure("TLabelframe", background=SURFACE, foreground=MUTED, bordercolor=BORDER)
+        style.configure("TLabelframe.Label", background=SURFACE, foreground=MUTED)
+        style.configure("Treeview", background=SURFACE2, foreground=TEXT, fieldbackground=SURFACE2,
+                       rowheight=26, bordercolor=BORDER)
+        style.configure("Treeview.Heading", background=SURFACE, foreground=MUTED)
+        style.map("Treeview", background=[("selected", PRIMARY)], foreground=[("selected", "white")])
+        style.configure("Vertical.TScrollbar", background=SURFACE2, troughcolor=SURFACE, arrowcolor=MUTED)
 
-        top = ttk.LabelFrame(self, text="Файлы")
-        top.pack(fill="x", padx=10, pady=(10, 4))
+        # Заголовок с градиентом
+        header = tk.Canvas(self, height=70, bg=BG, highlightthickness=0)
+        header.pack(fill="x")
+        header.create_rectangle(0, 0, 2000, 70, fill=BG, outline="")
+        header.create_text(32, 28, anchor="w", text="Генератор PDF-карточек меню",
+                           fill=PRIMARY, font=("Segoe UI", 20, "bold"))
+        header.create_text(32, 52, anchor="w", text="Создание карточек и общего листа 16001×9000 px",
+                           fill=MUTED, font=("Segoe UI", 11))
 
-        ttk.Label(top, text="Шаблон PDF:").grid(row=0, column=0, sticky="w", **p)
-        ttk.Entry(top, textvariable=self.var_template).grid(row=0, column=1, sticky="we", **p)
-        ttk.Button(top, text="Выбрать…", command=self._pick_template).grid(row=0, column=2, **p)
+        # Основная область
+        main = tk.Frame(self, bg=BG)
+        main.pack(fill="both", expand=True, padx=12, pady=(8, 4))
 
-        ttk.Label(top, text="layout.json:").grid(row=1, column=0, sticky="w", **p)
-        ttk.Entry(top, textvariable=self.var_layout).grid(row=1, column=1, sticky="we", **p)
-        ttk.Button(top, text="Выбрать…", command=self._pick_layout).grid(row=1, column=2, **p)
+        # Левая панель — файлы и карточки
+        left_panel = tk.Frame(main, bg=SURFACE, bd=0, highlightthickness=1,
+                              highlightbackground=BORDER)
+        left_panel.pack(side="left", fill="both", expand=True, padx=(0, 6))
 
-        ttk.Label(top, text="Папка результата:").grid(row=2, column=0, sticky="w", **p)
-        ttk.Entry(top, textvariable=self.var_out).grid(row=2, column=1, sticky="we", **p)
-        ttk.Button(top, text="Выбрать…", command=self._pick_out).grid(row=2, column=2, **p)
-        top.columnconfigure(1, weight=1)
+        # Файлы
+        files_frame = tk.LabelFrame(left_panel, text="Файлы", bg=SURFACE, fg=MUTED,
+                                    font=("Segoe UI", 10, "bold"), bd=1, relief="solid")
+        files_frame.pack(fill="x", padx=10, pady=(10, 6))
+        files_frame.columnconfigure(1, weight=1)
 
-        body = ttk.Frame(self)
-        body.pack(fill="both", expand=True, padx=10, pady=4)
+        def file_row(row, label, var, cmd):
+            tk.Label(files_frame, text=label, bg=SURFACE, fg=TEXT,
+                     font=("Segoe UI", 10)).grid(row=row, column=0, sticky="w", padx=8, pady=4)
+            e = tk.Entry(files_frame, textvariable=var, bg=SURFACE2, fg=TEXT,
+                         insertbackground=TEXT, relief="flat", bd=0, highlightthickness=1,
+                         highlightbackground=BORDER, highlightcolor=PRIMARY)
+            e.grid(row=row, column=1, sticky="we", padx=4, pady=4, ipady=4)
+            b = tk.Button(files_frame, text="Выбрать…", command=cmd, bg=PRIMARY, fg="white",
+                          relief="flat", bd=0, padx=10, pady=4, cursor="hand2",
+                          activebackground="#7c3aed", activeforeground="white")
+            b.grid(row=row, column=2, padx=8, pady=4)
 
-        left = ttk.LabelFrame(body, text="Карточки")
-        left.pack(side="left", fill="both", expand=True)
-        self.tree = ttk.Treeview(left, columns=("name", "price", "badge"),
-                                 show="headings", height=14)
+        file_row(0, "Шаблон PDF:", self.var_template, self._pick_template)
+        file_row(1, "layout.json:", self.var_layout, self._pick_layout)
+        file_row(2, "Папка результата:", self.var_out, self._pick_out)
+
+        # Карточки
+        cards_frame = tk.LabelFrame(left_panel, text="Карточки", bg=SURFACE, fg=MUTED,
+                                    font=("Segoe UI", 10, "bold"), bd=1, relief="solid")
+        cards_frame.pack(fill="both", expand=True, padx=10, pady=6)
+
+        self.tree = ttk.Treeview(cards_frame, columns=("name", "price", "badge"),
+                                 show="headings", height=12)
         self.tree.heading("name", text="Название")
         self.tree.heading("price", text="Цена")
         self.tree.heading("badge", text="Плашка")
-        self.tree.column("name", width=260)
+        self.tree.column("name", width=280)
         self.tree.column("price", width=90, anchor="e")
-        self.tree.column("badge", width=110)
-        self.tree.pack(side="left", fill="both", expand=True)
-        scroll = ttk.Scrollbar(left, orient="vertical", command=self.tree.yview)
-        scroll.pack(side="right", fill="y")
+        self.tree.column("badge", width=120)
+        self.tree.pack(side="left", fill="both", expand=True, padx=(8, 0), pady=8)
+        scroll = ttk.Scrollbar(cards_frame, orient="vertical", command=self.tree.yview)
+        scroll.pack(side="right", fill="y", pady=8, padx=(0, 8))
         self.tree.configure(yscrollcommand=scroll.set)
         self.tree.bind("<<TreeviewSelect>>", self._on_select)
 
-        right = ttk.LabelFrame(body, text="Данные карточки")
-        right.pack(side="left", fill="both", padx=(8, 0))
-        right.columnconfigure(0, weight=1)
+        # Правая панель — данные карточки
+        right_panel = tk.Frame(main, bg=SURFACE, bd=0, highlightthickness=1,
+                               highlightbackground=BORDER, width=420)
+        right_panel.pack(side="right", fill="y", padx=(6, 0))
+        right_panel.pack_propagate(False)
 
-        ttk.Label(right, text="Название").grid(row=0, column=0, sticky="w", padx=8, pady=(10, 0))
-        ttk.Entry(right, textvariable=self.var_name, width=44).grid(
-            row=1, column=0, columnspan=2, sticky="we", padx=8)
+        data_frame = tk.LabelFrame(right_panel, text="Данные карточки", bg=SURFACE, fg=MUTED,
+                                   font=("Segoe UI", 10, "bold"), bd=1, relief="solid")
+        data_frame.pack(fill="both", expand=True, padx=10, pady=10)
+        data_frame.columnconfigure(0, weight=1)
 
-        ttk.Label(right, text="Описание").grid(row=2, column=0, sticky="w", padx=8, pady=(10, 0))
-        self.txt_desc = tk.Text(right, height=4, width=44, wrap="word")
-        self.txt_desc.grid(row=3, column=0, columnspan=2, sticky="we", padx=8)
+        def field_label(text, row):
+            tk.Label(data_frame, text=text, bg=SURFACE, fg=MUTED,
+                     font=("Segoe UI", 9)).grid(row=row, column=0, sticky="w", padx=8, pady=(10, 2))
 
-        ttk.Label(right, text="Цена").grid(row=4, column=0, sticky="w", padx=8, pady=(10, 0))
-        ttk.Entry(right, textvariable=self.var_price, width=18).grid(row=5, column=0, sticky="w", padx=8)
-        ttk.Label(right, text="Плашка").grid(row=4, column=1, sticky="w", padx=8, pady=(10, 0))
-        ttk.Entry(right, textvariable=self.var_badge, width=18).grid(row=5, column=1, sticky="w", padx=8)
+        def entry_widget(var, row, colspan=2, width=None):
+            e = tk.Entry(data_frame, textvariable=var, bg=SURFACE2, fg=TEXT,
+                         insertbackground=TEXT, relief="flat", bd=0, highlightthickness=1,
+                         highlightbackground=BORDER, highlightcolor=PRIMARY)
+            e.grid(row=row, column=0, columnspan=colspan, sticky="we", padx=8, pady=(0, 4),
+                   ipady=6)
+            if width:
+                e.configure(width=width)
+            return e
 
-        ttk.Label(right, text="Фото").grid(row=6, column=0, sticky="w", padx=8, pady=(10, 0))
-        photo_row = ttk.Frame(right)
-        photo_row.grid(row=7, column=0, columnspan=2, sticky="we", padx=8)
-        ttk.Entry(photo_row, textvariable=self.var_photo).pack(side="left", fill="x", expand=True)
-        ttk.Button(photo_row, text="…", width=3, command=self._pick_photo).pack(side="left", padx=(4, 0))
+        field_label("Название", 0)
+        entry_widget(self.var_name, 1)
 
-        ttk.Label(right, text="Макет (template)").grid(row=8, column=0, sticky="w", padx=8, pady=(10, 0))
-        self.cmb_template = ttk.Combobox(right, textvariable=self.var_item_template,
+        field_label("Описание", 2)
+        self.txt_desc = tk.Text(data_frame, height=4, bg=SURFACE2, fg=TEXT,
+                                insertbackground=TEXT, relief="flat", bd=0,
+                                highlightthickness=1, highlightbackground=BORDER,
+                                highlightcolor=PRIMARY, wrap="word", font=("Segoe UI", 10))
+        self.txt_desc.grid(row=3, column=0, columnspan=2, sticky="we", padx=8, pady=(0, 4))
+
+        field_label("Цена", 4)
+        entry_widget(self.var_price, 5, colspan=1, width=18)
+        field_label("Плашка", 4)
+        # разместим плашку рядом
+        badge_e = tk.Entry(data_frame, textvariable=self.var_badge, bg=SURFACE2, fg=TEXT,
+                           insertbackground=TEXT, relief="flat", bd=0, highlightthickness=1,
+                           highlightbackground=BORDER, highlightcolor=PRIMARY)
+        badge_e.grid(row=5, column=1, sticky="we", padx=8, pady=(0, 4), ipady=6)
+
+        field_label("Фото", 6)
+        photo_row = tk.Frame(data_frame, bg=SURFACE)
+        photo_row.grid(row=7, column=0, columnspan=2, sticky="we", padx=8, pady=(0, 4))
+        photo_e = tk.Entry(photo_row, textvariable=self.var_photo, bg=SURFACE2, fg=TEXT,
+                           insertbackground=TEXT, relief="flat", bd=0, highlightthickness=1,
+                           highlightbackground=BORDER, highlightcolor=PRIMARY)
+        photo_e.pack(side="left", fill="x", expand=True, ipady=6)
+        photo_btn = tk.Button(photo_row, text="…", command=self._pick_photo, bg=PRIMARY,
+                              fg="white", relief="flat", bd=0, padx=8, pady=4, cursor="hand2")
+        photo_btn.pack(side="left", padx=(4, 0))
+
+        field_label("Макет (template)", 8)
+        self.cmb_template = ttk.Combobox(data_frame, textvariable=self.var_item_template,
                                          width=22, state="readonly")
-        self.cmb_template.grid(row=9, column=0, sticky="w", padx=8)
+        self.cmb_template.grid(row=9, column=0, columnspan=2, sticky="w", padx=8, pady=(0, 4))
 
-        buttons = ttk.Frame(right)
-        buttons.grid(row=10, column=0, columnspan=2, sticky="we", padx=8, pady=12)
-        ttk.Button(buttons, text="Обновить в списке", command=self._apply_form).pack(side="left")
-        ttk.Button(buttons, text="Добавить", command=self._add_item).pack(side="left", padx=4)
-        ttk.Button(buttons, text="Дублировать", command=self._dup_item).pack(side="left")
-        ttk.Button(buttons, text="Удалить", command=self._del_item).pack(side="left", padx=4)
+        btn_frame = tk.Frame(data_frame, bg=SURFACE)
+        btn_frame.grid(row=10, column=0, columnspan=2, sticky="we", padx=8, pady=12)
+        for text, cmd in [("Обновить", self._apply_form), ("Добавить", self._add_item),
+                          ("Дублировать", self._dup_item), ("Удалить", self._del_item)]:
+            b = tk.Button(btn_frame, text=text, command=cmd, bg=SURFACE2, fg=TEXT,
+                          relief="flat", bd=0, padx=10, pady=6, cursor="hand2",
+                          activebackground=PRIMARY, activeforeground="white")
+            b.pack(side="left", padx=(0, 4))
 
-        build = ttk.LabelFrame(self, text="Сборка")
-        build.pack(fill="x", padx=10, pady=4)
-        ttk.Button(build, text="Собрать карточки",
-                   command=lambda: self._start(sheet=False)).pack(side="left", padx=6, pady=8)
-        ttk.Button(build, text="Собрать общий макет 16001 × 9000",
-                   command=lambda: self._start(sheet=True)).pack(side="left", padx=6)
-        ttk.Button(build, text="Открыть результат",
-                   command=self._open_out).pack(side="left", padx=6)
-        ttk.Label(build, text="   Колонки").pack(side="left")
-        ttk.Entry(build, textvariable=self.var_cols, width=5).pack(side="left")
-        ttk.Label(build, text="Ряды").pack(side="left", padx=(8, 0))
-        ttk.Entry(build, textvariable=self.var_rows, width=5).pack(side="left")
-        ttk.Label(build, text="Отступ").pack(side="left", padx=(8, 0))
-        ttk.Entry(build, textvariable=self.var_gap, width=5).pack(side="left")
-        ttk.Label(build, text="(0 — подобрать)").pack(side="left", padx=(6, 0))
+        # Сборка
+        build_frame = tk.Frame(self, bg=SURFACE, bd=0, highlightthickness=1,
+                               highlightbackground=BORDER)
+        build_frame.pack(fill="x", padx=12, pady=4)
 
-        log_frame = ttk.LabelFrame(self, text="Журнал")
-        log_frame.pack(fill="both", expand=False, padx=10, pady=(4, 10))
-        self.log = ScrolledText(log_frame, height=9, state="disabled", wrap="word")
-        self.log.pack(fill="both", expand=True)
+        build_inner = tk.Frame(build_frame, bg=SURFACE)
+        build_inner.pack(fill="x", padx=10, pady=8)
+
+        def build_btn(text, cmd, color=PRIMARY):
+            b = tk.Button(build_inner, text=text, command=cmd, bg=color, fg="white",
+                          relief="flat", bd=0, padx=14, pady=8, cursor="hand2",
+                          font=("Segoe UI", 10, "bold"), activebackground="#7c3aed")
+            b.pack(side="left", padx=(0, 6))
+            return b
+
+        build_btn("Собрать карточки", lambda: self._start(sheet=False))
+        build_btn("Собрать макет 16001×9000", lambda: self._start(sheet=True), ACCENT)
+        build_btn("Открыть результат", self._open_out, SUCCESS)
+
+        tk.Label(build_inner, text="   Колонки", bg=SURFACE, fg=MUTED,
+                 font=("Segoe UI", 9)).pack(side="left")
+        tk.Entry(build_inner, textvariable=self.var_cols, bg=SURFACE2, fg=TEXT, width=5,
+                 relief="flat", bd=0, highlightthickness=1, highlightbackground=BORDER,
+                 insertbackground=TEXT).pack(side="left", padx=4, ipady=4)
+        tk.Label(build_inner, text="Ряды", bg=SURFACE, fg=MUTED,
+                 font=("Segoe UI", 9)).pack(side="left", padx=(8, 0))
+        tk.Entry(build_inner, textvariable=self.var_rows, bg=SURFACE2, fg=TEXT, width=5,
+                 relief="flat", bd=0, highlightthickness=1, highlightbackground=BORDER,
+                 insertbackground=TEXT).pack(side="left", padx=4, ipady=4)
+        tk.Label(build_inner, text="Отступ", bg=SURFACE, fg=MUTED,
+                 font=("Segoe UI", 9)).pack(side="left", padx=(8, 0))
+        tk.Entry(build_inner, textvariable=self.var_gap, bg=SURFACE2, fg=TEXT, width=5,
+                 relief="flat", bd=0, highlightthickness=1, highlightbackground=BORDER,
+                 insertbackground=TEXT).pack(side="left", padx=4, ipady=4)
+        tk.Label(build_inner, text="(0 — подобрать)", bg=SURFACE, fg=MUTED,
+                 font=("Segoe UI", 9)).pack(side="left", padx=(6, 0))
+
+        # Журнал
+        log_frame = tk.Frame(self, bg=SURFACE, bd=0, highlightthickness=1,
+                             highlightbackground=BORDER)
+        log_frame.pack(fill="both", expand=False, padx=12, pady=(4, 10))
+        tk.Label(log_frame, text="Журнал", bg=SURFACE, fg=MUTED,
+                 font=("Segoe UI", 10, "bold")).pack(anchor="w", padx=10, pady=(6, 2))
+        self.log = ScrolledText(log_frame, height=8, state="disabled", wrap="word",
+                                bg=SURFACE2, fg=MUTED, insertbackground=TEXT,
+                                relief="flat", bd=0, font=("Consolas", 10))
+        self.log.pack(fill="both", expand=True, padx=10, pady=(0, 10))
 
     # ---------------------------- пути и настройки ----------------------------
 

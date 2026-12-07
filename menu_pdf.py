@@ -296,10 +296,15 @@ def draw_field(page, rect, value, opt, fonts, base):
         return
     if opt.get("fill"):
         color = parse_color(opt.get("fill"))
-        radius = float(opt.get("radius", 0) or 0)
+        radius_pt = float(opt.get("radius", 0) or 0)
+        # PyMuPDF ожидает radius как долю от минимальной стороны (0..0.5)
+        if radius_pt > 0 and min(rect.width, rect.height) > 0:
+            radius = min(radius_pt / min(rect.width, rect.height), 0.5)
+        else:
+            radius = 0
         try:
             page.draw_rect(rect, color=None, fill=color, width=0, radius=radius)
-        except TypeError:
+        except (TypeError, ValueError):
             page.draw_rect(rect, color=None, fill=color, width=0)
     draw_text(page, rect, value, opt, fonts)
 
