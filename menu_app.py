@@ -189,9 +189,9 @@ class App(tk.Tk):
         data_frame.pack(fill="both", expand=True, padx=10, pady=10)
         data_frame.columnconfigure(0, weight=1)
 
-        def field_label(text, row):
+        def field_label(text, row, col=0):
             tk.Label(data_frame, text=text, bg=SURFACE, fg=MUTED,
-                     font=("Segoe UI", 9)).grid(row=row, column=0, sticky="w", padx=8, pady=(10, 2))
+                     font=("Segoe UI", 9)).grid(row=row, column=col, sticky="w", padx=8, pady=(10, 2))
 
         def entry_widget(var, row, colspan=2, width=None):
             e = tk.Entry(data_frame, textvariable=var, bg=SURFACE2, fg=TEXT,
@@ -213,9 +213,9 @@ class App(tk.Tk):
                                 highlightcolor=PRIMARY, wrap="word", font=("Segoe UI", 10))
         self.txt_desc.grid(row=3, column=0, columnspan=2, sticky="we", padx=8, pady=(0, 4))
 
-        field_label("Цена", 4)
+        field_label("Цена", 4, 0)
         entry_widget(self.var_price, 5, colspan=1, width=18)
-        field_label("Плашка", 4)
+        field_label("Плашка", 4, 1)
         # разместим плашку рядом
         badge_e = tk.Entry(data_frame, textvariable=self.var_badge, bg=SURFACE2, fg=TEXT,
                            insertbackground=TEXT, relief="flat", bd=0, highlightthickness=1,
