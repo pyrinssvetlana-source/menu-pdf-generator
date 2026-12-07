@@ -4,10 +4,9 @@
 demo_template.py — демонстрационный шаблон карточки.
 
 Нужен, чтобы проверить сборку, когда своего макета ещё нет: если шаблона
-(templates/card.pdf) нет, menu_app.py рисует этот шаблон сам — белый лист
-с тонкими рамками в тех местах, куда попадут плашка, название, описание,
-цена и фото. Рамки берутся из layout.json, поэтому демо-карточка выглядит
-как настоящая.
+(templates/card.pdf) нет, menu_app.py рисует этот шаблон сам — белая карточка
+с закруглёнными углами, тонкой рамкой, местом под фото слева и текстом справа.
+Рамки берутся из layout.json, поэтому демо-карточка выглядит как настоящая.
 
 Свой шаблон всегда важнее: этот модуль вызывается только когда PDF нет.
 """
@@ -15,21 +14,21 @@ from __future__ import annotations
 
 import os
 
-PAGE_W = 420.0          # A5 в пунктах PDF
-PAGE_H = 595.0
+PAGE_W = 520.0
+PAGE_H = 160.0
 
 # Куда попадут поля, если в layout.json нет своих rect.
 HINTS = {
-    "badge": (250.0, 40.0, 335.0, 70.0),
-    "name": (40.0, 90.0, 330.0, 150.0),
-    "desc": (40.0, 155.0, 330.0, 235.0),
-    "price": (40.0, 250.0, 200.0, 285.0),
-    "photo": (40.0, 300.0, 335.0, 520.0),
+    "photo": (20.0, 20.0, 150.0, 140.0),
+    "name": (165.0, 25.0, 340.0, 55.0),
+    "desc": (165.0, 60.0, 500.0, 110.0),
+    "price": (165.0, 115.0, 280.0, 145.0),
+    "badge": (350.0, 25.0, 500.0, 50.0),
 }
-HINT_ORDER = ("badge", "name", "desc", "price", "photo")
+HINT_ORDER = ("photo", "name", "desc", "price", "badge")
 
-LINE = (0.86, 0.86, 0.86)      # тонкая серая линия
-SOFT = (0.96, 0.96, 0.96)      # заливка под фото
+LINE = (0.82, 0.82, 0.82)      # тонкая серая линия
+SOFT = (0.94, 0.94, 0.94)      # заливка под фото
 LABEL = (0.62, 0.62, 0.62)     # подписи
 TOKEN = (0.72, 0.72, 0.72)     # метки {{...}}
 
@@ -48,7 +47,7 @@ def default_fields(layout):
 
 
 def page_size(fields, default=(PAGE_W, PAGE_H)):
-    """A5, но если поля в layout выходят за лист — растягиваем лист."""
+    """Размер страницы из layout, но не меньше PAGE_W/PAGE_H."""
     width, height = default
     for opt in (fields or {}).values():
         rect = opt.get("rect") if isinstance(opt, dict) else None
@@ -84,9 +83,16 @@ def make_demo_template(path, layout=None):
     doc = fitz.open()
     page = doc.new_page(width=width, height=height)
 
-    # белый фон и рамка карточки
+    # белый фон
     page.draw_rect(fitz.Rect(0, 0, width, height), color=None, fill=(1, 1, 1))
-    page.draw_rect(fitz.Rect(24, 24, width - 24, height - 24), color=LINE, width=0.8)
+
+    # внешняя рамка с закруглёнными углами
+    outer = fitz.Rect(2, 2, width - 2, height - 2)
+    radius = 8.0 / min(outer.width, outer.height)
+    try:
+        page.draw_rect(outer, color=LINE, width=0.8, radius=radius, fill=None)
+    except (TypeError, ValueError):
+        page.draw_rect(outer, color=LINE, width=0.8)
 
     for name in HINT_ORDER:
         opt = fields.get(name) or {}
@@ -95,17 +101,17 @@ def make_demo_template(path, layout=None):
             rect = fitz.Rect(*HINTS[name])
 
         if str(opt.get("type", "text")).lower() == "image":
-            page.draw_rect(rect, color=LINE, width=0.8, fill=SOFT)
+            # место под фото — мягкая заливка
+            page.draw_rect(rect, color=None, fill=SOFT)
             page.insert_text((rect.x0 + 6, rect.y0 + 14), "ФОТО",
                              fontsize=7, color=LABEL)
         else:
-            page.draw_rect(rect, color=LINE, width=0.6)
             token = str(opt.get("token") or "")
-            if token:                       # макет работает по меткам
+            if token:
                 page.insert_text((rect.x0 + 4, rect.y0 + 12), token,
                                  fontsize=8, color=TOKEN)
 
-    page.insert_text((24, height - 12),
+    page.insert_text((6, height - 6),
                      "Демонстрационный шаблон — создан программой",
                      fontsize=6, color=LABEL)
 

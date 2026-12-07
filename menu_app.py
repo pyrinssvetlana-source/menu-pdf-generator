@@ -299,6 +299,19 @@ class App(tk.Tk):
 
     def _init_paths(self):
         template = os.path.join(self.base_dir, "templates", "card.pdf")
+        if not os.path.exists(template):
+            try:
+                import demo_template
+                import json as _json
+                layout_path = os.path.join(self.base_dir, "layout.json")
+                layout = {}
+                if os.path.exists(layout_path):
+                    with open(layout_path, encoding="utf-8-sig") as f:
+                        layout = _json.load(f)
+                demo_template.make_demo_template(template, layout)
+                self._append("Демо-шаблон создан: %s\n" % template)
+            except Exception as exc:
+                self._append("! не удалось создать демо-шаблон: %s\n" % exc)
         self.var_template.set(template if os.path.exists(template) else "")
         self.var_layout.set(os.path.join(self.base_dir, "layout.json"))
         self.var_out.set(os.path.join(self.base_dir, "out"))
