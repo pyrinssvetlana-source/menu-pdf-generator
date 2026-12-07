@@ -105,6 +105,14 @@ def make_demo_template(path, layout=None):
             page.draw_rect(rect, color=None, fill=SOFT)
             page.insert_text((rect.x0 + 6, rect.y0 + 14), "ФОТО",
                              fontsize=7, color=LABEL)
+        elif name == "badge":
+            # плашка рисуется в шаблоне, программа только вносит текст
+            fill = (0.88, 0.21, 0.17)
+            radius = 4.0 / min(rect.width, rect.height)
+            try:
+                page.draw_rect(rect, color=None, fill=fill, radius=radius)
+            except (TypeError, ValueError):
+                page.draw_rect(rect, color=None, fill=fill)
         else:
             token = str(opt.get("token") or "")
             if token:

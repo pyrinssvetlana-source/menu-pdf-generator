@@ -17,8 +17,7 @@
         "price": {"rect": [165, 115, 280, 145], "size": 18, "font": "bold",
                   "color": "#111111", "valign": "middle"},
         "badge": {"rect": [350, 25, 500, 50], "size": 10, "font": "bold",
-                  "color": "#ffffff", "fill": "#e0362c", "radius": 4,
-                  "align": "center", "valign": "middle", "uppercase": true}
+                  "color": "#ffffff", "align": "center", "valign": "middle", "uppercase": true}
       }
     }
   },
